@@ -1,6 +1,14 @@
-/* Throwaway probe: constructs that SonarQube reports as Security Hotspots. */
-const crypto = require("crypto");
-function token() { return Math.random().toString(36).slice(2); }
-function weakHash(s) { return crypto.createHash("md5").update(s).digest("hex"); }
-function insecureUrl() { return "http://example.com/api"; }
-module.exports = { token, weakHash, insecureUrl };
+/* Throwaway probe: constructs the JavaScript analyser reports as Security Hotspots. */
+const childProcess = require("child_process");
+const cors = require("cors");
+const express = require("express");
+
+const app = express();
+app.use(cors({ origin: "*" }));
+
+function run(cmd) { return childProcess.exec(cmd); }
+function lookup() { return fetch("http://192.168.1.10/api/status"); }
+function matcher(input) { return /^(a+)+$/.test(input); }
+function unsafeCookie(res) { res.cookie("session", "abc123"); }
+
+module.exports = { app, run, lookup, matcher, unsafeCookie };
